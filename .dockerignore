@@ -1,0 +1,16 @@
+.git
+.venv
+.vscode
+__pycache__
+*.pyc
+*.pyo
+data/
+frontend/node_modules
+frontend/dist
+backend/staticfiles
+*.sqlite3
+*.duckdb*
+*.log
+deploy_hf.py
+start.ps1
+start.bat

@@ -1,0 +1,26 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Large local data & runtime databases (auto-downloaded & built on HF Spaces during Docker build)
+data/
+*.duckdb
+*.duckdb.wal
+*.sqlite3
+
+# Frontend build & dependencies
+frontend/node_modules/
+frontend/dist/
+backend/staticfiles/
+
+# Local IDE / OS files
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
