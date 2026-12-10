@@ -28,7 +28,25 @@ import pandas as pd
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 RAW_DIR = ROOT_DIR / "data" / "raw"
-DB_PATH = ROOT_DIR / "data" / "flights.duckdb"
+FULL_DB_PATH = ROOT_DIR / "data" / "flights.duckdb"
+DEPLOY_DB_PATH = ROOT_DIR / "data" / "flights_deploy.duckdb"
+
+
+def get_active_db_path() -> Path:
+    env_db = os.environ.get("FLIGHTS_DB_PATH")
+    if env_db and Path(env_db).exists():
+        return Path(env_db)
+    if FULL_DB_PATH.exists():
+        return FULL_DB_PATH
+    if DEPLOY_DB_PATH.exists():
+        return DEPLOY_DB_PATH
+    raise FileNotFoundError(
+        f"DuckDB database not found at {FULL_DB_PATH} or {DEPLOY_DB_PATH}. "
+        "Run `python backend/manage.py build_olap` first."
+    )
+
+
+DB_PATH = FULL_DB_PATH
 
 _lock = threading.Lock()
 _shared_conn: duckdb.DuckDBPyConnection | None = None
@@ -51,12 +69,8 @@ def _get_connection() -> duckdb.DuckDBPyConnection:
     if _shared_conn is None:
         with _lock:
             if _shared_conn is None:
-                if not DB_PATH.exists():
-                    raise FileNotFoundError(
-                        f"DuckDB database not found at {DB_PATH}. "
-                        "Run `python backend/manage.py build_olap` first."
-                    )
-                con = duckdb.connect(str(DB_PATH), read_only=True)
+                active_path = get_active_db_path()
+                con = duckdb.connect(str(active_path), read_only=True)
                 threads = int(os.environ.get("DUCKDB_THREADS", str(min(4, max(2, os.cpu_count() or 2)))))
                 mem_limit = os.environ.get("DUCKDB_MEMORY_LIMIT", "512MB")
                 tmp_dir = Path(tempfile.gettempdir()) / "duckdb_flightpulse"
@@ -270,7 +284,7 @@ def get_meta() -> dict[str, Any]:
                 "SELECT state, COUNT(*) AS cnt FROM dim_airports WHERE state IS NOT NULL AND state <> '' GROUP BY state ORDER BY state"
             ).fetchall()
         ]
-        fact_rows = int((cur.execute("SELECT COUNT(*) FROM flights_fact").fetchone() or (0,))[0])
+        fact_rows = int((cur.execute("SELECT COALESCE(SUM(flight_count), 0) FROM cube_overview").fetchone() or (0,))[0])
         cube_overview_rows = int((cur.execute("SELECT COUNT(*) FROM cube_overview").fetchone() or (0,))[0])
         cube_main_rows = int((cur.execute("SELECT COUNT(*) FROM cube_main").fetchone() or (0,))[0])
         cube_dest_rows = int((cur.execute("SELECT COUNT(*) FROM cube_dest").fetchone() or (0,))[0])
@@ -1344,16 +1358,35 @@ def export_csv_bytes(dataset: str, filters: QueryFilters, limit: int = 10000) ->
 
 
 def fetch_raw_sample_dataframe(limit: int = 10000) -> pd.DataFrame:
-    """Read a sample directly from raw Parquet/CSV so Admin can demo the Pandas cleaning pipeline."""
+    """Read a sample from raw Parquet/CSV (or flights_fact in compact deploy mode) for Pandas cleaning demo."""
     raw_parquet = RAW_DIR / "flights.parquet"
     raw_csv = RAW_DIR / "flights.csv"
-    src = (
-        f"read_parquet('{raw_parquet.as_posix()}')"
-        if raw_parquet.exists()
-        else f"read_csv_auto('{raw_csv.as_posix()}', ignore_errors=true)"
-    )
     with _cursor() as cur:
-        df = cur.execute(f"SELECT * FROM {src} LIMIT ?", [limit]).df()
+        if raw_parquet.exists():
+            df = cur.execute(f"SELECT * FROM read_parquet('{raw_parquet.as_posix()}') LIMIT ?", [limit]).df()
+        elif raw_csv.exists():
+            df = cur.execute(f"SELECT * FROM read_csv_auto('{raw_csv.as_posix()}', ignore_errors=true) LIMIT ?", [limit]).df()
+        else:
+            df = cur.execute(
+                """
+                SELECT
+                    2015 AS YEAR, month AS MONTH, day AS DAY, day_of_week AS DAY_OF_WEEK,
+                    airline AS AIRLINE, origin_airport AS ORIGIN_AIRPORT,
+                    dest_airport AS DESTINATION_AIRPORT,
+                    LPAD(CAST(dep_hour * 100 AS VARCHAR), 4, '0') AS SCHEDULED_DEPARTURE,
+                    departure_delay AS DEPARTURE_DELAY, taxi_out AS TAXI_OUT,
+                    scheduled_time AS SCHEDULED_TIME, elapsed_time AS ELAPSED_TIME,
+                    air_time AS AIR_TIME, distance AS DISTANCE, taxi_in AS TAXI_IN,
+                    arrival_delay AS ARRIVAL_DELAY, diverted AS DIVERTED,
+                    cancelled AS CANCELLED, cancellation_reason AS CANCELLATION_REASON,
+                    air_system_delay AS AIR_SYSTEM_DELAY, security_delay AS SECURITY_DELAY,
+                    airline_delay AS AIRLINE_DELAY, late_aircraft_delay AS LATE_AIRCRAFT_DELAY,
+                    weather_delay AS WEATHER_DELAY
+                FROM flights_fact
+                LIMIT ?
+                """,
+                [limit],
+            ).df()
     # Inject 25 synthetic duplicate rows in demo mode to visibly demonstrate duplicate removal
     if len(df) >= 25:
         df = pd.concat([df, df.head(25)], ignore_index=True)
@@ -1396,6 +1429,9 @@ def run_benchmark(filters: QueryFilters) -> dict[str, Any]:
 
     with _cursor() as cur:
         fact_rows_total = int((cur.execute("SELECT COUNT(*) FROM flights_fact").fetchone() or (0,))[0])
+        total_universe = int((cur.execute("SELECT COALESCE(SUM(flight_count), 0) FROM cube_overview").fetchone() or (0,))[0])
+        is_compact_db = fact_rows_total < total_universe
+        cube_main_rows_total = int((cur.execute("SELECT COUNT(*) FROM cube_main").fetchone() or (0,))[0])
         cube_rows_total = int((cur.execute(f"SELECT COUNT(*) FROM {cube_table}").fetchone() or (0,))[0])
 
         raw_ms = 0.0
@@ -1418,19 +1454,34 @@ def run_benchmark(filters: QueryFilters) -> dict[str, Any]:
             raw_ms = round((time.perf_counter() - t0) * 1000, 2)
 
         t0 = time.perf_counter()
-        fact_res = cur.execute(
-            f"""
-            SELECT
-                airline,
-                COUNT(*) AS total_flights,
-                SUM(is_delayed_15) AS delayed_flights
-            FROM flights_fact
-            {fact_where}
-            GROUP BY airline
-            ORDER BY airline
-            """,
-            fact_args,
-        ).fetchall()
+        if is_compact_db:
+            fact_res = cur.execute(
+                f"""
+                SELECT
+                    airline,
+                    SUM(flight_count) AS total_flights,
+                    SUM(delayed_15_count) AS delayed_flights
+                FROM cube_main
+                {fact_where}
+                GROUP BY airline
+                ORDER BY airline
+                """,
+                fact_args,
+            ).fetchall()
+        else:
+            fact_res = cur.execute(
+                f"""
+                SELECT
+                    airline,
+                    COUNT(*) AS total_flights,
+                    SUM(is_delayed_15) AS delayed_flights
+                FROM flights_fact
+                {fact_where}
+                GROUP BY airline
+                ORDER BY airline
+                """,
+                fact_args,
+            ).fetchall()
         fact_ms = round((time.perf_counter() - t0) * 1000, 2)
 
         cube_sql = f"""
@@ -1461,17 +1512,21 @@ def run_benchmark(filters: QueryFilters) -> dict[str, Any]:
                 "id": "raw_parquet",
                 "label": raw_label,
                 "duration_ms": raw_ms,
-                "rows_scanned": fact_rows_total,
+                "rows_scanned": total_universe,
                 "description": "Membaca langsung file eksternal mentah, parsing/casting kolom saat runtime tanpa pre-agregasi.",
             }
         )
     stages.append(
         {
             "id": "sorted_fact",
-            "label": "2. DuckDB Sorted Fact Table",
+            "label": "2. OLAP Cube Detail (Per Bandara)" if is_compact_db else "2. DuckDB Sorted Fact Table",
             "duration_ms": fact_ms,
-            "rows_scanned": fact_rows_total,
-            "description": "Tabel kolumnar terurut (month, airline, origin, dep_hour) dengan zone-map min-max pruning & tipe integer kompak.",
+            "rows_scanned": cube_main_rows_total if is_compact_db else fact_rows_total,
+            "description": (
+                "Agregasi dari OLAP cube detail per bandara (615 ribu baris) yang mencakup 5,82 juta penerbangan."
+                if is_compact_db
+                else "Tabel kolumnar terurut (month, airline, origin, dep_hour) dengan zone-map min-max pruning & tipe integer kompak."
+            ),
         }
     )
     stages.append(

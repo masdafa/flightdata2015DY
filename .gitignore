@@ -8,15 +8,16 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 
-# Large local data & runtime databases (auto-downloaded & built on HF Spaces during Docker build)
-data/
-*.duckdb
-*.duckdb.wal
+# Large raw data & local runtime DBs (keep compact flights_deploy.duckdb for free PythonAnywhere deploy)
+data/raw/
+data/flights.duckdb
+data/flights.duckdb.wal
+data/django_meta.sqlite3
 *.sqlite3
+*.duckdb.wal
 
-# Frontend build & dependencies
+# Frontend node_modules (keep pre-built frontend/dist so PythonAnywhere needs no Node.js!)
 frontend/node_modules/
-frontend/dist/
 backend/staticfiles/
 
 # Local IDE / OS files
