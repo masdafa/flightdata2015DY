@@ -68,7 +68,7 @@ WSGI_APPLICATION = "flight_project.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": PROJECT_ROOT / "data" / "django_meta.sqlite3",
+        "NAME": os.environ.get("DJANGO_SQLITE_PATH", str(PROJECT_ROOT / "data" / "django_meta.sqlite3")),
     }
 }
 
@@ -99,6 +99,8 @@ CSRF_TRUSTED_ORIGINS = [
     "http://localhost:8000",
     "http://127.0.0.1:5173",
     "http://localhost:5173",
+    "https://*.choreoapps.dev",
+    "https://*.leapcell.dev",
     "https://*.hf.space",
     "https://huggingface.co",
     "https://*.onrender.com",
