@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import EChart from './EChart';
 import { formatMinutes, formatNumber, formatPercent } from '../api/client';
+import { useViewport } from '../hooks/useViewport';
 
 export default function AirportRankingChart({
   data,
@@ -12,6 +13,7 @@ export default function AirportRankingChart({
   selectedAirport,
   onSelectAirport,
 }) {
+  const { isMobile } = useViewport();
   const top15 = useMemo(() => (data?.items || []).slice(0, 15), [data]);
 
   const option = useMemo(() => {
@@ -20,12 +22,13 @@ export default function AirportRankingChart({
       backgroundColor: 'transparent',
       tooltip: {
         trigger: 'axis',
+        confine: true,
         axisPointer: { type: 'shadow' },
         backgroundColor: '#ffffff',
         borderColor: '#e2e8f0',
         borderWidth: 1,
         textStyle: { color: '#0f172a', fontSize: 12 },
-        extraCssText: 'box-shadow: 0 8px 24px rgba(15,23,42,0.1); border-radius: 10px;',
+        extraCssText: 'box-shadow: 0 8px 24px rgba(15,23,42,0.12); border-radius: 10px;',
         formatter: (params) => {
           const item = params?.[0];
           if (!item) return '';
@@ -40,16 +43,26 @@ export default function AirportRankingChart({
           `;
         },
       },
-      grid: { top: 8, left: 146, right: 54, bottom: 20 },
+      grid: {
+        top: 8,
+        left: isMobile ? 96 : 150,
+        right: isMobile ? 46 : 56,
+        bottom: 22,
+      },
       xAxis: {
         type: 'value',
-        axisLabel: { color: '#64748b', fontSize: 11, formatter: '{value}%' },
+        axisLabel: { color: '#64748b', fontSize: isMobile ? 10 : 11, formatter: '{value}%' },
         splitLine: { lineStyle: { color: '#f1f5f9' } },
       },
       yAxis: {
         type: 'category',
         data: ordered.map((r) => `${r.iata_code} · ${r.city || r.airport_name}`),
-        axisLabel: { color: '#334155', fontSize: 11.5, width: 134, overflow: 'truncate' },
+        axisLabel: {
+          color: '#1e293b',
+          fontSize: isMobile ? 10.5 : 12,
+          width: isMobile ? 86 : 138,
+          overflow: 'truncate',
+        },
         axisLine: { lineStyle: { color: '#e2e8f0' } },
         axisTick: { show: false },
       },
@@ -65,22 +78,22 @@ export default function AirportRankingChart({
               itemStyle: {
                 borderRadius: [0, 6, 6, 0],
                 color: isSelected ? '#1d4ed8' : isTop3 ? '#e11d48' : '#3b82f6',
-                opacity: selectedAirport && !isSelected ? 0.35 : 0.9,
+                opacity: selectedAirport && !isSelected ? 0.35 : 0.92,
               },
             };
           }),
           label: {
             show: true,
             position: 'right',
-            color: '#475569',
-            fontSize: 11,
+            color: '#334155',
+            fontSize: isMobile ? 10 : 11,
             fontFamily: 'JetBrains Mono, monospace',
             formatter: (p) => `${Number(p.value).toFixed(1)}%`,
           },
         },
       ],
     };
-  }, [top15, selectedAirport]);
+  }, [top15, selectedAirport, isMobile]);
 
   const onEvents = useMemo(
     () => ({
@@ -96,22 +109,24 @@ export default function AirportRankingChart({
   );
 
   return (
-    <div className="surface-card rounded-2xl p-5 flex flex-col">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+    <div className="surface-card rounded-2xl p-4 sm:p-5 lg:p-6 flex flex-col">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4">
         <div>
-          <h2 className="text-sm font-bold text-slate-900">Top 15 Bandara Paling Sering Terlambat</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Persentase keterlambatan ≥15 menit ({formatNumber(data?.items?.length || 0)} bandara memenuhi syarat)
+          <h2 className="text-[15px] sm:text-base font-bold text-slate-900">
+            Top 15 Bandara Paling Sering Terlambat
+          </h2>
+          <p className="text-xs sm:text-[13px] text-slate-600 mt-0.5">
+            Delay ≥15 menit ({formatNumber(data?.items?.length || 0)} bandara memenuhi syarat)
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg bg-slate-100 p-0.5">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="inline-flex rounded-xl bg-slate-100 p-1">
             <button
               type="button"
               onClick={() => onRoleChange('origin')}
-              className={`px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
-                role === 'origin' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'
+              className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                role === 'origin' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               Asal
@@ -119,8 +134,8 @@ export default function AirportRankingChart({
             <button
               type="button"
               onClick={() => onRoleChange('destination')}
-              className={`px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
-                role === 'destination' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'
+              className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                role === 'destination' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               Tujuan
@@ -130,7 +145,8 @@ export default function AirportRankingChart({
           <select
             value={minFlights}
             onChange={(e) => onMinFlightsChange(Number(e.target.value))}
-            className="bg-white border border-slate-300 text-slate-700 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-blue-600"
+            aria-label="Minimum volume penerbangan bandara"
+            className="flex-1 sm:flex-none min-h-[34px] bg-white border border-slate-300 text-slate-800 text-xs font-medium rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-blue-600"
           >
             <option value={1000}>Min 1.000 flight</option>
             <option value={5000}>Min 5.000 flight</option>
@@ -140,7 +156,12 @@ export default function AirportRankingChart({
         </div>
       </div>
 
-      <EChart option={option} loading={loading} onEvents={onEvents} className="w-full h-[360px]" />
+      <EChart
+        option={option}
+        loading={loading}
+        onEvents={onEvents}
+        className="w-full h-[380px] sm:h-[360px]"
+      />
     </div>
   );
 }

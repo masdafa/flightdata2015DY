@@ -1,10 +1,12 @@
 import { useMemo } from 'react';
 import EChart from './EChart';
 import { formatCompact, formatMinutes, formatNumber, formatPercent } from '../api/client';
+import { useViewport } from '../hooks/useViewport';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
 export default function MonthlyTrendChart({ data, loading, selectedMonth, onSelectMonth }) {
+  const { isMobile } = useViewport();
   const items = data?.items || [];
 
   const option = useMemo(() => {
@@ -12,11 +14,12 @@ export default function MonthlyTrendChart({ data, loading, selectedMonth, onSele
       backgroundColor: 'transparent',
       tooltip: {
         trigger: 'axis',
+        confine: true,
         backgroundColor: '#ffffff',
         borderColor: '#e2e8f0',
         borderWidth: 1,
         textStyle: { color: '#0f172a', fontSize: 12 },
-        extraCssText: 'box-shadow: 0 8px 24px rgba(15,23,42,0.1); border-radius: 10px;',
+        extraCssText: 'box-shadow: 0 8px 24px rgba(15,23,42,0.12); border-radius: 10px;',
         formatter: (params) => {
           const idx = params?.[0]?.dataIndex;
           const r = items[idx];
@@ -32,27 +35,38 @@ export default function MonthlyTrendChart({ data, loading, selectedMonth, onSele
       },
       legend: {
         top: 0,
-        right: 8,
-        textStyle: { color: '#475569', fontSize: 11 },
+        left: 'center',
+        itemGap: isMobile ? 10 : 16,
+        textStyle: { color: '#475569', fontSize: isMobile ? 10.5 : 11.5 },
       },
-      grid: { top: 34, left: 48, right: 54, bottom: 26 },
+      grid: {
+        top: isMobile ? 48 : 42,
+        left: isMobile ? 38 : 50,
+        right: isMobile ? 38 : 54,
+        bottom: 26,
+      },
       xAxis: {
         type: 'category',
         data: items.map((r) => MONTHS[r.month - 1]),
-        axisLabel: { color: '#475569', fontSize: 11 },
+        axisLabel: {
+          color: '#475569',
+          fontSize: isMobile ? 10 : 11.5,
+          interval: 0,
+        },
         axisLine: { lineStyle: { color: '#e2e8f0' } },
+        axisTick: { show: false },
       },
       yAxis: [
         {
           type: 'value',
-          name: 'Persentase (%)',
+          name: isMobile ? '' : 'Persentase (%)',
           nameTextStyle: { color: '#64748b', fontSize: 11 },
-          axisLabel: { color: '#64748b', fontSize: 11, formatter: '{value}%' },
+          axisLabel: { color: '#64748b', fontSize: isMobile ? 10 : 11, formatter: '{value}%' },
           splitLine: { lineStyle: { color: '#f1f5f9' } },
         },
         {
           type: 'value',
-          name: 'Volume',
+          name: isMobile ? '' : 'Volume',
           nameTextStyle: { color: '#94a3b8', fontSize: 11 },
           axisLabel: { color: '#94a3b8', fontSize: 10, formatter: (v) => formatCompact(v) },
           splitLine: { show: false },
@@ -60,10 +74,10 @@ export default function MonthlyTrendChart({ data, loading, selectedMonth, onSele
       ],
       series: [
         {
-          name: 'Volume Penerbangan',
+          name: isMobile ? 'Volume' : 'Volume Penerbangan',
           type: 'bar',
           yAxisIndex: 1,
-          barMaxWidth: 22,
+          barMaxWidth: isMobile ? 14 : 22,
           data: items.map((r) => ({
             value: r.total_flights,
             itemStyle: {
@@ -76,7 +90,7 @@ export default function MonthlyTrendChart({ data, loading, selectedMonth, onSele
           })),
         },
         {
-          name: 'Terlambat ≥15 mnt (%)',
+          name: isMobile ? 'Delay (%)' : 'Terlambat ≥15 mnt (%)',
           type: 'line',
           yAxisIndex: 0,
           smooth: 0.3,
@@ -86,7 +100,7 @@ export default function MonthlyTrendChart({ data, loading, selectedMonth, onSele
           data: items.map((r) => Number(r.delay_rate_pct.toFixed(2))),
         },
         {
-          name: 'Pembatalan (%)',
+          name: isMobile ? 'Batal (%)' : 'Pembatalan (%)',
           type: 'line',
           yAxisIndex: 0,
           smooth: 0.3,
@@ -97,7 +111,7 @@ export default function MonthlyTrendChart({ data, loading, selectedMonth, onSele
         },
       ],
     };
-  }, [items, selectedMonth]);
+  }, [items, selectedMonth, isMobile]);
 
   const onEvents = useMemo(
     () => ({
@@ -116,14 +130,21 @@ export default function MonthlyTrendChart({ data, loading, selectedMonth, onSele
   );
 
   return (
-    <div className="surface-card rounded-2xl p-5 flex flex-col">
+    <div className="surface-card rounded-2xl p-4 sm:p-5 lg:p-6 flex flex-col h-full">
       <div className="mb-3">
-        <h2 className="text-sm font-bold text-slate-900">Tren Bulanan Keterlambatan &amp; Pembatalan (2015)</h2>
-        <p className="text-xs text-slate-500 mt-0.5">
-          Klik bulan untuk filter • Terlihat puncak musim dingin (Feb) &amp; musim panas (Jun)
+        <h2 className="text-[15px] sm:text-base font-bold text-slate-900 leading-snug">
+          Tren Bulanan Keterlambatan &amp; Pembatalan (2015)
+        </h2>
+        <p className="text-xs sm:text-[13px] text-slate-600 mt-0.5">
+          Tap bulan untuk filter • Puncak terlihat pada musim dingin (Feb) &amp; panas (Jun)
         </p>
       </div>
-      <EChart option={option} loading={loading} onEvents={onEvents} className="w-full h-[300px]" />
+      <EChart
+        option={option}
+        loading={loading}
+        onEvents={onEvents}
+        className="w-full h-[280px] sm:h-[300px]"
+      />
     </div>
   );
 }

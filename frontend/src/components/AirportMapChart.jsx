@@ -1,9 +1,11 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import * as echarts from 'echarts';
 import * as topojson from 'topojson-client';
 import statesAtlas from 'us-atlas/states-10m.json';
+import { Lock, Move } from 'lucide-react';
 import EChart from './EChart';
 import { formatMinutes, formatNumber, formatPercent } from '../api/client';
+import { useViewport } from '../hooks/useViewport';
 
 let mapRegistered = false;
 function ensureUsMapRegistered() {
@@ -19,6 +21,8 @@ function ensureUsMapRegistered() {
 
 export default function AirportMapChart({ data, loading, role, selectedAirport, onSelectAirport }) {
   ensureUsMapRegistered();
+  const { isMobile } = useViewport();
+  const [mobileZoomEnabled, setMobileZoomEnabled] = useState(false);
 
   const geoPoints = useMemo(() => {
     const items = data?.items || [];
@@ -46,11 +50,12 @@ export default function AirportMapChart({ data, loading, role, selectedAirport, 
       backgroundColor: 'transparent',
       tooltip: {
         trigger: 'item',
+        confine: true,
         backgroundColor: '#ffffff',
         borderColor: '#e2e8f0',
         borderWidth: 1,
         textStyle: { color: '#0f172a', fontSize: 12 },
-        extraCssText: 'box-shadow: 0 8px 24px rgba(15,23,42,0.1); border-radius: 10px;',
+        extraCssText: 'box-shadow: 0 8px 24px rgba(15,23,42,0.12); border-radius: 10px;',
         formatter: (params) => {
           const a = params?.data?.airport;
           if (!a) return '';
@@ -72,16 +77,18 @@ export default function AirportMapChart({ data, loading, role, selectedAirport, 
         orient: 'horizontal',
         left: 'center',
         bottom: 4,
+        itemWidth: isMobile ? 10 : 14,
+        itemHeight: isMobile ? 96 : 130,
         text: ['Tinggi (%)', 'Rendah (%)'],
-        textStyle: { color: '#64748b', fontSize: 11 },
+        textStyle: { color: '#64748b', fontSize: 10.5 },
         inRange: {
           color: ['#059669', '#2563eb', '#f59e0b', '#dc2626'],
         },
       },
       geo: {
         map: 'USA_CONTIGUOUS',
-        roam: true,
-        zoom: 1.18,
+        roam: isMobile ? mobileZoomEnabled : true,
+        zoom: isMobile ? 1.12 : 1.18,
         center: [-96.5, 38.2],
         itemStyle: {
           areaColor: '#f1f5f9',
@@ -101,7 +108,9 @@ export default function AirportMapChart({ data, loading, role, selectedAirport, 
           data: geoPoints,
           symbolSize: (val) => {
             const ratio = Math.sqrt(val[3] / maxFlights);
-            return Math.max(6, Math.min(28, 6 + ratio * 22));
+            const minSz = isMobile ? 5 : 6;
+            const maxSz = isMobile ? 20 : 28;
+            return Math.max(minSz, Math.min(maxSz, minSz + ratio * (maxSz - minSz)));
           },
           itemStyle: {
             borderColor: '#ffffff',
@@ -110,16 +119,19 @@ export default function AirportMapChart({ data, loading, role, selectedAirport, 
           },
           label: {
             show: true,
-            formatter: (p) => (p.data.value[3] >= maxFlights * 0.25 || p.data.name === selectedAirport ? p.data.name : ''),
+            formatter: (p) =>
+              p.data.value[3] >= maxFlights * (isMobile ? 0.35 : 0.25) || p.data.name === selectedAirport
+                ? p.data.name
+                : '',
             position: 'top',
             color: '#0f172a',
-            fontSize: 10,
+            fontSize: isMobile ? 9.5 : 10.5,
             fontWeight: 700,
           },
         },
       ],
     };
-  }, [geoPoints, maxFlights, selectedAirport]);
+  }, [geoPoints, maxFlights, selectedAirport, isMobile, mobileZoomEnabled]);
 
   const onEvents = useMemo(
     () => ({
@@ -134,22 +146,44 @@ export default function AirportMapChart({ data, loading, role, selectedAirport, 
   );
 
   return (
-    <div className="surface-card rounded-2xl p-5 flex flex-col">
-      <div className="flex items-start justify-between gap-3 mb-3">
-        <div>
-          <h2 className="text-sm font-bold text-slate-900">
-            Peta Sebaran Keterlambatan Bandara AS ({role === 'origin' ? 'Asal' : 'Tujuan'})
+    <div className="surface-card rounded-2xl p-4 sm:p-5 lg:p-6 flex flex-col h-full">
+      <div className="flex flex-wrap items-start justify-between gap-2.5 mb-3">
+        <div className="min-w-0">
+          <h2 className="text-[15px] sm:text-base font-bold text-slate-900 leading-snug">
+            Peta Sebaran Bandara AS ({role === 'origin' ? 'Asal' : 'Tujuan'})
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Ukuran titik = volume penerbangan • Warna = persentase keterlambatan ≥15 menit
+          <p className="text-xs sm:text-[13px] text-slate-600 mt-0.5">
+            Ukuran titik = volume • Warna = persentase delay ≥15 mnt
           </p>
         </div>
-        <span className="text-xs font-mono-num text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg shrink-0">
-          {geoPoints.length} bandara
-        </span>
+
+        <div className="flex items-center gap-2 shrink-0">
+          {isMobile && (
+            <button
+              type="button"
+              onClick={() => setMobileZoomEnabled((v) => !v)}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
+                mobileZoomEnabled
+                  ? 'bg-blue-50 border-blue-200 text-blue-700'
+                  : 'bg-slate-50 border-slate-200 text-slate-600'
+              }`}
+            >
+              {mobileZoomEnabled ? <Move className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
+              <span>{mobileZoomEnabled ? 'Zoom Aktif' : 'Kunci Scroll'}</span>
+            </button>
+          )}
+          <span className="text-xs font-mono-num font-medium text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
+            {geoPoints.length} bandara
+          </span>
+        </div>
       </div>
 
-      <EChart option={option} loading={loading} onEvents={onEvents} className="w-full h-[360px]" />
+      <EChart
+        option={option}
+        loading={loading}
+        onEvents={onEvents}
+        className="w-full h-[290px] sm:h-[360px]"
+      />
     </div>
   );
 }

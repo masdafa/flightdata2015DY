@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
 import EChart from './EChart';
 import { formatCompact, formatNumber } from '../api/client';
+import { useViewport } from '../hooks/useViewport';
 
 export default function DelayDistributionChart({ data, loading }) {
+  const { isMobile } = useViewport();
   const [mode, setMode] = useState('histogram');
   const histogram = data?.histogram || [];
   const boxplot = data?.boxplot || [];
@@ -12,12 +14,13 @@ export default function DelayDistributionChart({ data, loading }) {
       backgroundColor: 'transparent',
       tooltip: {
         trigger: 'axis',
+        confine: true,
         axisPointer: { type: 'shadow' },
         backgroundColor: '#ffffff',
         borderColor: '#e2e8f0',
         borderWidth: 1,
         textStyle: { color: '#0f172a', fontSize: 12 },
-        extraCssText: 'box-shadow: 0 8px 24px rgba(15,23,42,0.1); border-radius: 10px;',
+        extraCssText: 'box-shadow: 0 8px 24px rgba(15,23,42,0.12); border-radius: 10px;',
         formatter: (params) => {
           const idx = params?.[0]?.dataIndex;
           const b = histogram[idx];
@@ -29,27 +32,37 @@ export default function DelayDistributionChart({ data, loading }) {
           `;
         },
       },
-      grid: { top: 20, left: 52, right: 16, bottom: 44 },
+      grid: {
+        top: 16,
+        left: isMobile ? 42 : 54,
+        right: 14,
+        bottom: isMobile ? 58 : 48,
+      },
       xAxis: {
         type: 'category',
         data: histogram.map((b) => b.label),
         name: 'Menit Arrival Delay',
         nameLocation: 'middle',
-        nameGap: 28,
+        nameGap: isMobile ? 42 : 32,
         nameTextStyle: { color: '#64748b', fontSize: 11 },
-        axisLabel: { color: '#475569', fontSize: 10, rotate: 20 },
+        axisLabel: {
+          color: '#475569',
+          fontSize: isMobile ? 9.5 : 10.5,
+          rotate: isMobile ? 35 : 20,
+          interval: 0,
+        },
         axisLine: { lineStyle: { color: '#e2e8f0' } },
       },
       yAxis: {
         type: 'value',
-        axisLabel: { color: '#64748b', fontSize: 10, formatter: (v) => formatCompact(v) },
+        axisLabel: { color: '#64748b', fontSize: 10.5, formatter: (v) => formatCompact(v) },
         splitLine: { lineStyle: { color: '#f1f5f9' } },
       },
       series: [
         {
           name: 'Frekuensi',
           type: 'bar',
-          barCategoryGap: '12%',
+          barCategoryGap: '14%',
           data: histogram.map((b) => ({
             value: b.count,
             itemStyle: {
@@ -60,18 +73,19 @@ export default function DelayDistributionChart({ data, loading }) {
         },
       ],
     };
-  }, [histogram]);
+  }, [histogram, isMobile]);
 
   const boxOption = useMemo(() => {
     return {
       backgroundColor: 'transparent',
       tooltip: {
         trigger: 'item',
+        confine: true,
         backgroundColor: '#ffffff',
         borderColor: '#e2e8f0',
         borderWidth: 1,
         textStyle: { color: '#0f172a', fontSize: 12 },
-        extraCssText: 'box-shadow: 0 8px 24px rgba(15,23,42,0.1); border-radius: 10px;',
+        extraCssText: 'box-shadow: 0 8px 24px rgba(15,23,42,0.12); border-radius: 10px;',
         formatter: (p) => {
           const r = boxplot[p.dataIndex];
           if (!r) return '';
@@ -86,18 +100,29 @@ export default function DelayDistributionChart({ data, loading }) {
           `;
         },
       },
-      grid: { top: 20, left: 46, right: 16, bottom: 28 },
+      grid: {
+        top: 24,
+        left: isMobile ? 38 : 48,
+        right: 14,
+        bottom: isMobile ? 40 : 30,
+      },
       xAxis: {
         type: 'category',
         data: boxplot.map((r) => r.airline_code),
-        axisLabel: { color: '#334155', fontSize: 11, fontWeight: 600 },
+        axisLabel: {
+          color: '#334155',
+          fontSize: isMobile ? 10 : 11,
+          fontWeight: 600,
+          interval: 0,
+          rotate: isMobile ? 35 : 0,
+        },
         axisLine: { lineStyle: { color: '#e2e8f0' } },
       },
       yAxis: {
         type: 'value',
-        name: 'Arrival Delay (mnt)',
+        name: isMobile ? 'Mnt' : 'Arrival Delay (mnt)',
         nameTextStyle: { color: '#64748b', fontSize: 11 },
-        axisLabel: { color: '#64748b', fontSize: 10 },
+        axisLabel: { color: '#64748b', fontSize: 10.5 },
         splitLine: { lineStyle: { color: '#f1f5f9' } },
       },
       series: [
@@ -120,30 +145,30 @@ export default function DelayDistributionChart({ data, loading }) {
         },
       ],
     };
-  }, [boxplot]);
+  }, [boxplot, isMobile]);
 
   return (
-    <div className="surface-card rounded-2xl p-5 flex flex-col">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+    <div className="surface-card rounded-2xl p-4 sm:p-5 lg:p-6 flex flex-col h-full">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
         <div>
-          <h2 className="text-sm font-bold text-slate-900">
+          <h2 className="text-[15px] sm:text-base font-bold text-slate-900 leading-snug">
             {mode === 'histogram'
               ? 'Histogram Distribusi Arrival Delay'
-              : 'Boxplot Sebaran Arrival Delay per Maskapai'}
+              : 'Boxplot Arrival Delay per Maskapai'}
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs sm:text-[13px] text-slate-600 mt-0.5">
             {mode === 'histogram'
               ? 'Biru = tepat waktu (<15 mnt) • Oranye = terlambat (≥15 mnt)'
               : 'Kuartil Q1–Q3, Median (garis), dan Mean (titik merah)'}
           </p>
         </div>
 
-        <div className="inline-flex rounded-lg bg-slate-100 p-0.5 shrink-0">
+        <div className="inline-flex rounded-xl bg-slate-100 p-1 shrink-0 self-start">
           <button
             type="button"
             onClick={() => setMode('histogram')}
-            className={`px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
-              mode === 'histogram' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'
+            className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+              mode === 'histogram' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Histogram
@@ -151,8 +176,8 @@ export default function DelayDistributionChart({ data, loading }) {
           <button
             type="button"
             onClick={() => setMode('boxplot')}
-            className={`px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
-              mode === 'boxplot' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'
+            className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+              mode === 'boxplot' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Boxplot
@@ -163,7 +188,7 @@ export default function DelayDistributionChart({ data, loading }) {
       <EChart
         option={mode === 'histogram' ? histOption : boxOption}
         loading={loading}
-        className="w-full h-[300px]"
+        className="w-full h-[280px] sm:h-[300px]"
       />
     </div>
   );
