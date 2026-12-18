@@ -104,10 +104,10 @@ export default function HourlyRiskHeatmap({ data, loading, selectedHour, onSelec
           name: isMobile ? 'Risiko Delay (%)' : 'Risiko Terlambat (%)',
           type: 'line',
           yAxisIndex: 0,
-          smooth: 0.35,
+          smooth: false,
           symbolSize: isMobile ? 5 : 6,
-          lineStyle: { width: 2.5, color: '#2563eb' },
-          itemStyle: { color: '#2563eb' },
+          lineStyle: { width: 2.5, color: '#d97706' },
+          itemStyle: { color: '#d97706' },
           areaStyle: {
             color: {
               type: 'linear',
@@ -116,8 +116,8 @@ export default function HourlyRiskHeatmap({ data, loading, selectedHour, onSelec
               x2: 0,
               y2: 1,
               colorStops: [
-                { offset: 0, color: 'rgba(37, 99, 235, 0.16)' },
-                { offset: 1, color: 'rgba(37, 99, 235, 0.01)' },
+                { offset: 0, color: 'rgba(217, 119, 6, 0.18)' },
+                { offset: 1, color: 'rgba(217, 119, 6, 0.01)' },
               ],
             },
           },
@@ -135,6 +135,10 @@ export default function HourlyRiskHeatmap({ data, loading, selectedHour, onSelec
 
   const heatmapOption = useMemo(() => {
     const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
+    const rates = heatmap.map((c) => Number(c.delay_rate_pct)).filter((v) => Number.isFinite(v));
+    const heatRange = rates.length
+      ? { min: Math.floor(Math.min(...rates)), max: Math.max(Math.ceil(Math.max(...rates)), Math.floor(Math.min(...rates)) + 1) }
+      : { min: 0, max: 30 };
     const values = heatmap.map((cell) => [
       cell.dep_hour,
       cell.day_of_week - 1,
@@ -189,8 +193,8 @@ export default function HourlyRiskHeatmap({ data, loading, selectedHour, onSelec
         axisTick: { show: false },
       },
       visualMap: {
-        min: 5,
-        max: 32,
+        min: heatRange.min,
+        max: heatRange.max,
         dimension: 2,
         calculable: false,
         orient: 'horizontal',
@@ -201,7 +205,7 @@ export default function HourlyRiskHeatmap({ data, loading, selectedHour, onSelec
         text: ['Tinggi (%)', 'Rendah (%)'],
         textStyle: { color: '#64748b', fontSize: 10.5 },
         inRange: {
-          color: ['#eff6ff', '#93c5fd', '#fbbf24', '#ef4444'],
+          color: ['#fef3c7', '#fcd34d', '#f97316', '#b91c1c'],
         },
       },
       series: [

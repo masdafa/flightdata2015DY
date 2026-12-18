@@ -45,6 +45,14 @@ export default function AirportMapChart({ data, loading, role, selectedAirport, 
 
   const maxFlights = useMemo(() => Math.max(1, ...geoPoints.map((p) => p.value[3])), [geoPoints]);
 
+  // Rentang warna dihitung dari data aktif agar tidak terpotong saat filter berubah
+  const rateRange = useMemo(() => {
+    const rates = geoPoints.map((p) => p.value[2]);
+    if (!rates.length) return { min: 0, max: 30 };
+    const lo = Math.floor(Math.min(...rates));
+    return { min: lo, max: Math.max(Math.ceil(Math.max(...rates)), lo + 1) };
+  }, [geoPoints]);
+
   const option = useMemo(() => {
     return {
       backgroundColor: 'transparent',
@@ -70,8 +78,8 @@ export default function AirportMapChart({ data, loading, role, selectedAirport, 
         },
       },
       visualMap: {
-        min: 10,
-        max: 28,
+        min: rateRange.min,
+        max: rateRange.max,
         dimension: 2,
         calculable: false,
         orient: 'horizontal',
@@ -82,7 +90,7 @@ export default function AirportMapChart({ data, loading, role, selectedAirport, 
         text: ['Tinggi (%)', 'Rendah (%)'],
         textStyle: { color: '#64748b', fontSize: 10.5 },
         inRange: {
-          color: ['#059669', '#2563eb', '#f59e0b', '#dc2626'],
+          color: ['#fde68a', '#f59e0b', '#ea580c', '#991b1b'],
         },
       },
       geo: {
@@ -131,7 +139,7 @@ export default function AirportMapChart({ data, loading, role, selectedAirport, 
         },
       ],
     };
-  }, [geoPoints, maxFlights, selectedAirport, isMobile, mobileZoomEnabled]);
+  }, [geoPoints, maxFlights, rateRange, selectedAirport, isMobile, mobileZoomEnabled]);
 
   const onEvents = useMemo(
     () => ({
@@ -153,7 +161,7 @@ export default function AirportMapChart({ data, loading, role, selectedAirport, 
             Peta Sebaran Bandara AS ({role === 'origin' ? 'Asal' : 'Tujuan'})
           </h2>
           <p className="text-xs sm:text-[13px] text-slate-600 mt-0.5">
-            Ukuran titik = volume • Warna = persentase delay ≥15 mnt
+            Ukuran titik = volume • Warna = % delay ≥15 mnt (kuning → merah) • 48 state daratan
           </p>
         </div>
 

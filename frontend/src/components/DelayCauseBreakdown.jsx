@@ -2,12 +2,13 @@ import { useMemo } from 'react';
 import EChart from './EChart';
 import { formatCompact, formatNumber, formatPercent } from '../api/client';
 
+// Palet kategorikal dengan jarak hue lebar agar tiap penyebab mudah dibedakan
 const CAUSE_COLORS = {
-  late_aircraft: '#2563eb',
-  airline: '#0ea5e9',
-  air_system: '#6366f1',
-  weather: '#f59e0b',
-  security: '#e11d48',
+  late_aircraft: '#2563eb', // biru
+  airline: '#0d9488', // teal
+  air_system: '#7c3aed', // ungu
+  weather: '#f59e0b', // amber
+  security: '#e11d48', // merah muda tua
 };
 
 export default function DelayCauseBreakdown({ data, loading }) {

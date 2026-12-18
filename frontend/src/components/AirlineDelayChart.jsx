@@ -7,7 +7,7 @@ const METRICS = [
   { id: 'delay_rate_pct', label: 'Delay (%)', unit: '%', color: '#2563eb' },
   { id: 'avg_arrival_delay', label: 'Rata-rata', unit: ' mnt', color: '#0284c7' },
   { id: 'cancel_rate_pct', label: 'Batal (%)', unit: '%', color: '#e11d48' },
-  { id: 'delayed_flights', label: 'Volume', unit: '', color: '#4f46e5' },
+  { id: 'delayed_flights', label: 'Jml Delay', unit: '', color: '#4f46e5' },
 ];
 
 export default function AirlineDelayChart({ data, loading, selectedAirline, onSelectAirline }) {

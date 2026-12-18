@@ -77,7 +77,7 @@ export default function AirportRankingChart({
               value: Number(r.delay_rate_pct.toFixed(2)),
               itemStyle: {
                 borderRadius: [0, 6, 6, 0],
-                color: isSelected ? '#1d4ed8' : isTop3 ? '#e11d48' : '#3b82f6',
+                color: isSelected ? '#1d4ed8' : isTop3 ? '#ea580c' : '#3b82f6',
                 opacity: selectedAirport && !isSelected ? 0.35 : 0.92,
               },
             };
@@ -116,7 +116,7 @@ export default function AirportRankingChart({
             Top 15 Bandara Paling Sering Terlambat
           </h2>
           <p className="text-xs sm:text-[13px] text-slate-600 mt-0.5">
-            Delay ≥15 menit ({formatNumber(data?.items?.length || 0)} bandara memenuhi syarat)
+            Delay ≥15 menit ({formatNumber(data?.items?.length || 0)} bandara memenuhi syarat) • Oranye = 3 tertinggi
           </p>
         </div>
 
