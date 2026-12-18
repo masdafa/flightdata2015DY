@@ -83,7 +83,7 @@ export default function AirlineDelayChart({ data, loading, selectedAirline, onSe
       series: [
         {
           type: 'bar',
-          barMaxWidth: 16,
+          barMaxWidth: 22,
           data: ordered.map((r, idx) => {
             const isSelected = selectedAirline && selectedAirline === r.airline_code;
             const isTop3 = idx >= ordered.length - 3;
@@ -168,7 +168,7 @@ export default function AirlineDelayChart({ data, loading, selectedAirline, onSe
         option={option}
         loading={loading}
         onEvents={onEvents}
-        className="w-full h-[380px] sm:h-[360px]"
+        className="w-full h-[460px] sm:h-[540px]"
       />
     </div>
   );

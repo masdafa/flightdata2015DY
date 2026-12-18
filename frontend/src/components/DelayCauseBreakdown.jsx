@@ -90,7 +90,7 @@ export default function DelayCauseBreakdown({ data, loading }) {
       {/* Responsive Donut + Crisp Scannable Legend */}
       <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
         <div className="sm:col-span-5">
-          <EChart option={option} loading={loading} className="w-full h-[180px] sm:h-[195px]" />
+          <EChart option={option} loading={loading} className="w-full h-[230px] sm:h-[260px]" />
         </div>
         <div className="sm:col-span-7 space-y-2">
           {causes.map((c) => {

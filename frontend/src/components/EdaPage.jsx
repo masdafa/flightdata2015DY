@@ -434,7 +434,7 @@ export default function EdaPage({ eda, loading }) {
             Koefisien korelasi antara −1,0 hingga +1,0 dihitung langsung pada seluruh baris aktif. Tap sel untuk detail.
           </p>
         </div>
-        <EChart option={corrOption} loading={loading} className="w-full h-[340px] sm:h-[390px]" />
+        <EChart option={corrOption} loading={loading} className="w-full h-[400px] sm:h-[580px]" />
       </section>
     </div>
   );

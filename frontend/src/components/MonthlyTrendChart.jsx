@@ -37,10 +37,10 @@ export default function MonthlyTrendChart({ data, loading, selectedMonth, onSele
         top: 0,
         left: 'center',
         itemGap: isMobile ? 10 : 16,
-        textStyle: { color: '#475569', fontSize: isMobile ? 10.5 : 11.5 },
+        textStyle: { color: '#334155', fontSize: isMobile ? 10.5 : 13 },
       },
       grid: {
-        top: isMobile ? 48 : 42,
+        top: isMobile ? 56 : 54,
         left: isMobile ? 38 : 50,
         right: isMobile ? 38 : 54,
         bottom: 26,
@@ -50,7 +50,7 @@ export default function MonthlyTrendChart({ data, loading, selectedMonth, onSele
         data: items.map((r) => MONTHS[r.month - 1]),
         axisLabel: {
           color: '#475569',
-          fontSize: isMobile ? 10 : 11.5,
+          fontSize: isMobile ? 10 : 12.5,
           interval: 0,
         },
         axisLine: { lineStyle: { color: '#e2e8f0' } },
@@ -59,14 +59,14 @@ export default function MonthlyTrendChart({ data, loading, selectedMonth, onSele
       yAxis: [
         {
           type: 'value',
-          name: isMobile ? '' : 'Persentase (%)',
+          name: '',
           nameTextStyle: { color: '#64748b', fontSize: 11 },
           axisLabel: { color: '#64748b', fontSize: isMobile ? 10 : 11, formatter: '{value}%' },
           splitLine: { lineStyle: { color: '#f1f5f9' } },
         },
         {
           type: 'value',
-          name: isMobile ? '' : 'Volume',
+          name: '',
           nameTextStyle: { color: '#94a3b8', fontSize: 11 },
           axisLabel: { color: '#94a3b8', fontSize: 10, formatter: (v) => formatCompact(v) },
           splitLine: { show: false },
@@ -143,7 +143,7 @@ export default function MonthlyTrendChart({ data, loading, selectedMonth, onSele
         option={option}
         loading={loading}
         onEvents={onEvents}
-        className="w-full h-[280px] sm:h-[300px]"
+        className="w-full h-[340px] sm:h-[430px]"
       />
     </div>
   );

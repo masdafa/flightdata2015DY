@@ -44,10 +44,10 @@ export default function HourlyRiskHeatmap({ data, loading, selectedHour, onSelec
         top: 0,
         left: 'center',
         itemGap: isMobile ? 12 : 18,
-        textStyle: { color: '#475569', fontSize: isMobile ? 11 : 12 },
+        textStyle: { color: '#334155', fontSize: isMobile ? 11.5 : 13 },
       },
       grid: {
-        top: isMobile ? 40 : 42,
+        top: isMobile ? 44 : 52,
         left: isMobile ? 38 : 50,
         right: isMobile ? 38 : 54,
         bottom: 28,
@@ -57,7 +57,7 @@ export default function HourlyRiskHeatmap({ data, loading, selectedHour, onSelec
         data: hours,
         axisLabel: {
           color: '#475569',
-          fontSize: isMobile ? 10 : 11,
+          fontSize: isMobile ? 10 : 12,
           interval: isMobile ? 2 : 1,
         },
         axisLine: { lineStyle: { color: '#e2e8f0' } },
@@ -66,14 +66,14 @@ export default function HourlyRiskHeatmap({ data, loading, selectedHour, onSelec
       yAxis: [
         {
           type: 'value',
-          name: isMobile ? '' : 'Risiko (%)',
+          name: '',
           nameTextStyle: { color: '#64748b', fontSize: 11 },
           axisLabel: { color: '#64748b', fontSize: isMobile ? 10 : 11, formatter: '{value}%' },
           splitLine: { lineStyle: { color: '#f1f5f9' } },
         },
         {
           type: 'value',
-          name: isMobile ? '' : 'Volume',
+          name: '',
           nameTextStyle: { color: '#94a3b8', fontSize: 11 },
           axisLabel: {
             color: '#94a3b8',
@@ -243,8 +243,8 @@ export default function HourlyRiskHeatmap({ data, loading, selectedHour, onSelec
   );
 
   return (
-    <section className="grid grid-cols-1 xl:grid-cols-12 gap-5 sm:gap-6">
-      <div className="xl:col-span-7 surface-card rounded-2xl p-4 sm:p-5 lg:p-6 flex flex-col">
+    <section className="grid grid-cols-1 gap-5 sm:gap-6">
+      <div className="surface-card rounded-2xl p-4 sm:p-5 lg:p-6 flex flex-col">
         <div className="mb-3">
           <h2 className="text-[15px] sm:text-base font-bold text-slate-900 leading-snug">
             Profil Risiko Keterlambatan per Jam (00:00–23:00)
@@ -257,11 +257,11 @@ export default function HourlyRiskHeatmap({ data, loading, selectedHour, onSelec
           option={hourlyOption}
           loading={loading}
           onEvents={onHourlyEvents}
-          className="w-full h-[270px] sm:h-[310px]"
+          className="w-full h-[340px] sm:h-[430px]"
         />
       </div>
 
-      <div className="xl:col-span-5 surface-card rounded-2xl p-4 sm:p-5 lg:p-6 flex flex-col">
+      <div className="surface-card rounded-2xl p-4 sm:p-5 lg:p-6 flex flex-col">
         <div className="mb-3">
           <h2 className="text-[15px] sm:text-base font-bold text-slate-900 leading-snug">
             Heatmap Risiko: Jam × Hari
@@ -270,7 +270,7 @@ export default function HourlyRiskHeatmap({ data, loading, selectedHour, onSelec
             Intensitas persentase keterlambatan berdasarkan hari dan jam keberangkatan
           </p>
         </div>
-        <EChart option={heatmapOption} loading={loading} className="w-full h-[270px] sm:h-[310px]" />
+        <EChart option={heatmapOption} loading={loading} className="w-full h-[340px] sm:h-[430px]" />
       </div>
     </section>
   );

@@ -69,7 +69,7 @@ export default function AirportRankingChart({
       series: [
         {
           type: 'bar',
-          barMaxWidth: 15,
+          barMaxWidth: 22,
           data: ordered.map((r, idx) => {
             const isSelected = selectedAirport === r.iata_code;
             const isTop3 = idx >= ordered.length - 3;
@@ -160,7 +160,7 @@ export default function AirportRankingChart({
         option={option}
         loading={loading}
         onEvents={onEvents}
-        className="w-full h-[380px] sm:h-[360px]"
+        className="w-full h-[460px] sm:h-[540px]"
       />
     </div>
   );

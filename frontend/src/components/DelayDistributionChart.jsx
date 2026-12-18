@@ -36,19 +36,19 @@ export default function DelayDistributionChart({ data, loading }) {
         top: 16,
         left: isMobile ? 42 : 54,
         right: 14,
-        bottom: isMobile ? 58 : 48,
+        bottom: isMobile ? 62 : 72,
       },
       xAxis: {
         type: 'category',
         data: histogram.map((b) => b.label),
         name: 'Menit Arrival Delay',
         nameLocation: 'middle',
-        nameGap: isMobile ? 42 : 32,
+        nameGap: isMobile ? 46 : 54,
         nameTextStyle: { color: '#64748b', fontSize: 11 },
         axisLabel: {
           color: '#475569',
-          fontSize: isMobile ? 9.5 : 10.5,
-          rotate: isMobile ? 35 : 20,
+          fontSize: isMobile ? 9.5 : 11.5,
+          rotate: isMobile ? 35 : 30,
           interval: 0,
         },
         axisLine: { lineStyle: { color: '#e2e8f0' } },
@@ -188,7 +188,7 @@ export default function DelayDistributionChart({ data, loading }) {
       <EChart
         option={mode === 'histogram' ? histOption : boxOption}
         loading={loading}
-        className="w-full h-[280px] sm:h-[300px]"
+        className="w-full h-[340px] sm:h-[430px]"
       />
     </div>
   );

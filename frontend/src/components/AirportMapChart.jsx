@@ -190,7 +190,7 @@ export default function AirportMapChart({ data, loading, role, selectedAirport, 
         option={option}
         loading={loading}
         onEvents={onEvents}
-        className="w-full h-[290px] sm:h-[360px]"
+        className="w-full h-[340px] sm:h-[540px]"
       />
     </div>
   );
