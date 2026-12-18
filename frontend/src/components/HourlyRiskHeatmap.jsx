@@ -41,16 +41,16 @@ export default function HourlyRiskHeatmap({ data, loading, selectedHour, onSelec
         },
       },
       legend: {
-        top: 0,
+        top: 4,
         left: 'center',
-        itemGap: isMobile ? 12 : 18,
+        itemGap: isMobile ? 12 : 28,
         textStyle: { color: '#334155', fontSize: isMobile ? 11.5 : 13 },
       },
       grid: {
-        top: isMobile ? 44 : 52,
-        left: isMobile ? 38 : 50,
-        right: isMobile ? 38 : 54,
-        bottom: 28,
+        top: isMobile ? 60 : 76,
+        left: isMobile ? 42 : 64,
+        right: isMobile ? 42 : 70,
+        bottom: 38,
       },
       xAxis: {
         type: 'category',
@@ -168,10 +168,10 @@ export default function HourlyRiskHeatmap({ data, loading, selectedHour, onSelec
         },
       },
       grid: {
-        top: 10,
-        left: isMobile ? 38 : 58,
-        right: isMobile ? 8 : 14,
-        bottom: 54,
+        top: 20,
+        left: isMobile ? 42 : 68,
+        right: isMobile ? 12 : 28,
+        bottom: 76,
       },
       xAxis: {
         type: 'category',
@@ -243,9 +243,9 @@ export default function HourlyRiskHeatmap({ data, loading, selectedHour, onSelec
   );
 
   return (
-    <section className="grid grid-cols-1 gap-5 sm:gap-6">
-      <div className="surface-card rounded-2xl p-4 sm:p-5 lg:p-6 flex flex-col">
-        <div className="mb-3">
+    <section className="grid grid-cols-1 gap-6 sm:gap-8">
+      <div className="surface-card rounded-2xl p-4 sm:p-6 lg:p-7 flex flex-col">
+        <div className="mb-5">
           <h2 className="text-[15px] sm:text-base font-bold text-slate-900 leading-snug">
             Profil Risiko Keterlambatan per Jam (00:00–23:00)
           </h2>
@@ -261,8 +261,8 @@ export default function HourlyRiskHeatmap({ data, loading, selectedHour, onSelec
         />
       </div>
 
-      <div className="surface-card rounded-2xl p-4 sm:p-5 lg:p-6 flex flex-col">
-        <div className="mb-3">
+      <div className="surface-card rounded-2xl p-4 sm:p-6 lg:p-7 flex flex-col">
+        <div className="mb-5">
           <h2 className="text-[15px] sm:text-base font-bold text-slate-900 leading-snug">
             Heatmap Risiko: Jam × Hari
           </h2>

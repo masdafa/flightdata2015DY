@@ -63,7 +63,7 @@ export default function QueryOptimizerPanel({ meta, filters }) {
   ];
 
   return (
-    <section className="space-y-5 sm:space-y-6">
+    <section className="space-y-6 sm:space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h2 className="text-lg sm:text-xl font-bold text-slate-900">
@@ -86,11 +86,11 @@ export default function QueryOptimizerPanel({ meta, filters }) {
       </div>
 
       {/* Architecture Cards */}
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
         {archCards.map((c) => {
           const Icon = c.icon;
           return (
-            <div key={c.label} className="surface-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-2">
+            <div key={c.label} className="surface-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-3">
               <div className="flex items-start justify-between gap-2">
                 <span className="text-xs font-semibold text-slate-600 leading-snug">{c.label}</span>
                 <span className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${c.iconCls}`}>

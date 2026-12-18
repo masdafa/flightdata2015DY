@@ -34,16 +34,16 @@ export default function MonthlyTrendChart({ data, loading, selectedMonth, onSele
         },
       },
       legend: {
-        top: 0,
+        top: 4,
         left: 'center',
-        itemGap: isMobile ? 10 : 16,
+        itemGap: isMobile ? 10 : 28,
         textStyle: { color: '#334155', fontSize: isMobile ? 10.5 : 13 },
       },
       grid: {
-        top: isMobile ? 56 : 54,
-        left: isMobile ? 38 : 50,
-        right: isMobile ? 38 : 54,
-        bottom: 26,
+        top: isMobile ? 64 : 76,
+        left: isMobile ? 42 : 68,
+        right: isMobile ? 44 : 74,
+        bottom: 40,
       },
       xAxis: {
         type: 'category',
@@ -130,8 +130,8 @@ export default function MonthlyTrendChart({ data, loading, selectedMonth, onSele
   );
 
   return (
-    <div className="surface-card rounded-2xl p-4 sm:p-5 lg:p-6 flex flex-col h-full">
-      <div className="mb-3">
+    <div className="surface-card rounded-2xl p-4 sm:p-6 lg:p-7 flex flex-col h-full">
+      <div className="mb-5">
         <h2 className="text-[15px] sm:text-base font-bold text-slate-900 leading-snug">
           Tren Bulanan Keterlambatan &amp; Pembatalan (2015)
         </h2>

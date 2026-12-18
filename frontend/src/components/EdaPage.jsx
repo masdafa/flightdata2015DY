@@ -176,7 +176,7 @@ export default function EdaPage({ eda, loading }) {
   ];
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="space-y-6 sm:space-y-8">
       {/* Page Intro */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
@@ -195,11 +195,11 @@ export default function EdaPage({ eda, loading }) {
       </div>
 
       {/* Data Quality Metrics */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {dqCards.map((c) => {
           const Icon = c.icon;
           return (
-            <div key={c.label} className="surface-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-2">
+            <div key={c.label} className="surface-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-3">
               <div className="flex items-start justify-between gap-2">
                 <span className="text-xs font-semibold text-slate-600 leading-snug">{c.label}</span>
                 <span className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${c.iconCls}`}>
@@ -218,8 +218,8 @@ export default function EdaPage({ eda, loading }) {
       </section>
 
       {/* Descriptive Statistics */}
-      <section className="surface-card rounded-2xl p-4 sm:p-5 lg:p-6">
-        <div className="mb-4">
+      <section className="surface-card rounded-2xl p-4 sm:p-6 lg:p-7">
+        <div className="mb-6">
           <h3 className="text-[15px] sm:text-base font-bold text-slate-900">
             1. Statistik Deskriptif Variabel Numerik
           </h3>
@@ -330,9 +330,9 @@ export default function EdaPage({ eda, loading }) {
       </section>
 
       {/* Outliers + Distribution */}
-      <section className="grid grid-cols-1 xl:grid-cols-12 gap-5 sm:gap-6">
-        <div className="xl:col-span-6 surface-card rounded-2xl p-4 sm:p-5 lg:p-6 flex flex-col">
-          <div className="mb-4">
+      <section className="grid grid-cols-1 gap-6 sm:gap-8">
+        <div className="surface-card rounded-2xl p-4 sm:p-6 lg:p-7 flex flex-col">
+          <div className="mb-6">
             <h3 className="text-[15px] sm:text-base font-bold text-slate-900">
               2. Deteksi Outlier (Metode IQR: 1,5 × IQR)
             </h3>
@@ -419,14 +419,14 @@ export default function EdaPage({ eda, loading }) {
           </div>
         </div>
 
-        <div className="xl:col-span-6">
+        <div>
           <DelayDistributionChart data={eda?.distribution} loading={loading} />
         </div>
       </section>
 
       {/* Correlation Matrix */}
-      <section className="surface-card rounded-2xl p-4 sm:p-5 lg:p-6">
-        <div className="mb-3">
+      <section className="surface-card rounded-2xl p-4 sm:p-6 lg:p-7">
+        <div className="mb-5">
           <h3 className="text-[15px] sm:text-base font-bold text-slate-900">
             3. Matriks Korelasi Pearson (7 × 7 Variabel)
           </h3>

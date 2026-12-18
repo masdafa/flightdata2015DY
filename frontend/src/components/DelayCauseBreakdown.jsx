@@ -77,7 +77,7 @@ export default function DelayCauseBreakdown({ data, loading }) {
   );
 
   return (
-    <div className="surface-card rounded-2xl p-4 sm:p-5 lg:p-6 flex flex-col justify-between gap-4 h-full">
+    <div className="surface-card rounded-2xl p-4 sm:p-6 lg:p-7 flex flex-col justify-between gap-6 h-full">
       <div>
         <h2 className="text-[15px] sm:text-base font-bold text-slate-900 leading-snug">
           Komposisi Kategori Delay &amp; Pembatalan
@@ -88,11 +88,11 @@ export default function DelayCauseBreakdown({ data, loading }) {
       </div>
 
       {/* Responsive Donut + Crisp Scannable Legend */}
-      <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+      <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
         <div className="sm:col-span-5">
           <EChart option={option} loading={loading} className="w-full h-[230px] sm:h-[260px]" />
         </div>
-        <div className="sm:col-span-7 space-y-2">
+        <div className="sm:col-span-7 space-y-3">
           {causes.map((c) => {
             const pct = totalCauseMinutes > 0 ? (c.total_minutes / totalCauseMinutes) * 100 : 0;
             const color = CAUSE_COLORS[c.key] || '#94a3b8';
@@ -120,8 +120,8 @@ export default function DelayCauseBreakdown({ data, loading }) {
       </div>
 
       {/* Cancellation Reasons */}
-      <div className="pt-3.5 border-t border-slate-100">
-        <div className="text-xs font-semibold text-slate-600 mb-2.5">
+      <div className="pt-5 border-t border-slate-100">
+        <div className="text-xs font-semibold text-slate-600 mb-3">
           Alasan Pembatalan ({formatCompact(totalCancelled)} penerbangan)
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">

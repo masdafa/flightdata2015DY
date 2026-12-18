@@ -69,13 +69,13 @@ export default function KpiCards({ summary, loading }) {
   ];
 
   return (
-    <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-4">
+    <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
       {cards.map((card) => {
         const Icon = card.icon;
         return (
           <div
             key={card.label}
-            className="surface-card-interactive rounded-2xl p-4 sm:p-5 flex flex-col justify-between"
+            className="surface-card-interactive rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-2"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
@@ -99,7 +99,7 @@ export default function KpiCards({ summary, loading }) {
               </div>
             </div>
 
-            <p className="mt-2.5 text-xs text-slate-600 leading-relaxed line-clamp-2" title={card.sub}>
+            <p className="mt-3.5 text-xs text-slate-600 leading-relaxed line-clamp-2" title={card.sub}>
               {loading ? 'Menghitung agregasi...' : card.sub}
             </p>
           </div>

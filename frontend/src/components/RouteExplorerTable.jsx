@@ -27,8 +27,8 @@ export default function RouteExplorerTable({ data, loading, sortBy, onSortByChan
   const visibleRows = expanded ? filtered.slice(0, 35) : filtered.slice(0, 12);
 
   return (
-    <div className="surface-card rounded-2xl p-4 sm:p-5 lg:p-6 flex flex-col">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
+    <div className="surface-card rounded-2xl p-4 sm:p-6 lg:p-7 flex flex-col">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-6">
         <div>
           <h2 className="text-[15px] sm:text-base font-bold text-slate-900">
             Eksplorasi Rute Penerbangan (Origin → Destination)

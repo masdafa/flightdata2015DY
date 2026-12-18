@@ -50,10 +50,10 @@ export default function AirlineDelayChart({ data, loading, selectedAirline, onSe
         },
       },
       grid: {
-        top: 8,
+        top: 16,
         left: isMobile ? 96 : 150,
         right: isMobile ? 52 : 62,
-        bottom: 22,
+        bottom: 32,
       },
       xAxis: {
         type: 'value',
@@ -130,8 +130,8 @@ export default function AirlineDelayChart({ data, loading, selectedAirline, onSe
   );
 
   return (
-    <div className="surface-card rounded-2xl p-4 sm:p-5 lg:p-6 flex flex-col">
-      <div className="flex flex-col gap-3 mb-4">
+    <div className="surface-card rounded-2xl p-4 sm:p-6 lg:p-7 flex flex-col">
+      <div className="flex flex-col gap-3 mb-6">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
           <div>
             <h2 className="text-[15px] sm:text-base font-bold text-slate-900">

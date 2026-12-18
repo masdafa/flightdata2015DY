@@ -648,7 +648,7 @@ export default function App() {
           </div>
         </header>
 
-        <main className="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-24 lg:pb-10 space-y-5 sm:space-y-6">
+        <main className="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-24 lg:pb-10 space-y-6 sm:space-y-8">
           {/* Structured & Mobile-Friendly Filter Bar */}
           {showFilterBar && (
             <section className="surface-card rounded-2xl p-4 sm:p-5">
@@ -900,7 +900,7 @@ export default function App() {
           )}
 
           {activeMenu === 'dashboard' && (
-            <div className="space-y-5 sm:space-y-6">
+            <div className="space-y-6 sm:space-y-8">
               {summary?.insight_text && (
                 <div className="rounded-2xl bg-blue-50/80 border border-blue-200/70 px-4 sm:px-5 py-3.5 flex items-start gap-3 text-[13px] sm:text-sm text-slate-700 leading-relaxed">
                   <Sparkles className="w-4 h-4 text-blue-600 shrink-0 mt-1" />
@@ -920,7 +920,7 @@ export default function App() {
                 onSelectHour={(hr) => updateFilter('dep_hour', hr)}
               />
 
-              <section className="grid grid-cols-1 xl:grid-cols-2 gap-5 sm:gap-6">
+              <section className="grid grid-cols-1 xl:grid-cols-2 gap-6 sm:gap-8">
                 <AirlineDelayChart
                   data={airlines}
                   loading={loading}
@@ -939,7 +939,7 @@ export default function App() {
                 />
               </section>
 
-              <section className="grid grid-cols-1 xl:grid-cols-12 gap-5 sm:gap-6">
+              <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 sm:gap-8">
                 <div className="xl:col-span-7">
                   <AirportMapChart
                     data={airports}
@@ -954,11 +954,11 @@ export default function App() {
                 </div>
               </section>
 
-              <section className="grid grid-cols-1 xl:grid-cols-12 gap-5 sm:gap-6">
-                <div className="xl:col-span-6">
+              <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 sm:gap-8">
+                <div className="xl:col-span-12">
                   <DelayDistributionChart data={distribution} loading={loading} />
                 </div>
-                <div className="xl:col-span-6">
+                <div className="xl:col-span-12">
                   <MonthlyTrendChart
                     data={monthlyTrends}
                     loading={loading}

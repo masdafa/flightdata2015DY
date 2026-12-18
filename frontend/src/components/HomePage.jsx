@@ -115,7 +115,7 @@ export default function HomePage({ user, meta, summary, onNavigate }) {
   ];
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="space-y-6 sm:space-y-8">
       {/* Executive Hero + Student Identity */}
       <section className="surface-card rounded-2xl p-5 sm:p-7 lg:p-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
@@ -197,11 +197,11 @@ export default function HomePage({ user, meta, summary, onNavigate }) {
       </section>
 
       {/* Dataset Snapshot Row */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {stats.map((stat) => {
           const Icon = stat.icon;
           return (
-            <div key={stat.label} className="surface-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-2">
+            <div key={stat.label} className="surface-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-slate-600 leading-snug">{stat.label}</span>
                 <span className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${stat.badge}`}>

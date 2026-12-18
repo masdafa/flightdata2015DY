@@ -84,7 +84,7 @@ export default function AirportMapChart({ data, loading, role, selectedAirport, 
         calculable: false,
         orient: 'horizontal',
         left: 'center',
-        bottom: 4,
+        bottom: 12,
         itemWidth: isMobile ? 10 : 14,
         itemHeight: isMobile ? 96 : 130,
         text: ['Tinggi (%)', 'Rendah (%)'],
@@ -95,6 +95,8 @@ export default function AirportMapChart({ data, loading, role, selectedAirport, 
       },
       geo: {
         map: 'USA_CONTIGUOUS',
+        top: 24,
+        bottom: 72,
         roam: isMobile ? mobileZoomEnabled : true,
         zoom: isMobile ? 1.12 : 1.18,
         center: [-96.5, 38.2],
@@ -154,8 +156,8 @@ export default function AirportMapChart({ data, loading, role, selectedAirport, 
   );
 
   return (
-    <div className="surface-card rounded-2xl p-4 sm:p-5 lg:p-6 flex flex-col h-full">
-      <div className="flex flex-wrap items-start justify-between gap-2.5 mb-3">
+    <div className="surface-card rounded-2xl p-4 sm:p-6 lg:p-7 flex flex-col h-full">
+      <div className="flex flex-wrap items-start justify-between gap-2.5 mb-5">
         <div className="min-w-0">
           <h2 className="text-[15px] sm:text-base font-bold text-slate-900 leading-snug">
             Peta Sebaran Bandara AS ({role === 'origin' ? 'Asal' : 'Tujuan'})

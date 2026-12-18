@@ -33,22 +33,22 @@ export default function DelayDistributionChart({ data, loading }) {
         },
       },
       grid: {
-        top: 16,
-        left: isMobile ? 42 : 54,
-        right: 14,
-        bottom: isMobile ? 62 : 72,
+        top: 28,
+        left: isMobile ? 48 : 72,
+        right: 28,
+        bottom: isMobile ? 78 : 68,
       },
       xAxis: {
         type: 'category',
         data: histogram.map((b) => b.label),
         name: 'Menit Arrival Delay',
         nameLocation: 'middle',
-        nameGap: isMobile ? 46 : 54,
+        nameGap: isMobile ? 54 : 44,
         nameTextStyle: { color: '#64748b', fontSize: 11 },
         axisLabel: {
           color: '#475569',
-          fontSize: isMobile ? 9.5 : 11.5,
-          rotate: isMobile ? 35 : 30,
+          fontSize: isMobile ? 9.5 : 12,
+          rotate: isMobile ? 40 : 0,
           interval: 0,
         },
         axisLine: { lineStyle: { color: '#e2e8f0' } },
@@ -101,10 +101,10 @@ export default function DelayDistributionChart({ data, loading }) {
         },
       },
       grid: {
-        top: 24,
-        left: isMobile ? 38 : 48,
-        right: 14,
-        bottom: isMobile ? 40 : 30,
+        top: 32,
+        left: isMobile ? 44 : 68,
+        right: 28,
+        bottom: isMobile ? 48 : 44,
       },
       xAxis: {
         type: 'category',
@@ -148,8 +148,8 @@ export default function DelayDistributionChart({ data, loading }) {
   }, [boxplot, isMobile]);
 
   return (
-    <div className="surface-card rounded-2xl p-4 sm:p-5 lg:p-6 flex flex-col h-full">
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
+    <div className="surface-card rounded-2xl p-4 sm:p-6 lg:p-7 flex flex-col h-full">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-6">
         <div>
           <h2 className="text-[15px] sm:text-base font-bold text-slate-900 leading-snug">
             {mode === 'histogram'
